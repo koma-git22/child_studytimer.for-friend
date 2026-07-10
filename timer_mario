@@ -1,0 +1,182 @@
+import os
+import time
+
+import streamlit as st
+from PIL import Image
+
+st.set_page_config(page_title="親子スケジュール応援アプリ", layout="centered")
+
+st.markdown(
+    """
+    <style>
+    .stApp { background-color: #FFF0F0; 
+        max-width: 400px; /* 横幅を400ピクセルに制限 */
+        margin: 0 auto;    /* 画面の中央に配置 */ }
+    .title-text {
+        font-size: 32px;
+        font-weight: bold;
+        color: #333333;
+        text-align: center;
+        margin-bottom: 14px;
+    }
+    .timer-text-normal {
+        font-size: 64px;
+        font-weight: bold;
+        color: #333333;
+        text-align: center;
+    }
+    .timer-text-alert {
+        font-size: 64px;
+        font-weight: bold;
+        color: #FF6B8B;
+        text-align: center;
+    }
+    .timer-text-success {
+        font-size: 48px;
+        font-weight: bold;
+        color: #2E7D32;
+        text-align: center;
+    }
+    .stamp-text {
+        font-size: 40px;
+        text-align: center;
+        margin: 0 0 6px 0;
+    }
+    .elapsed-text {
+        font-size: 20px;
+        color: #4E342E;
+        text-align: center;
+        margin: 4px 0 8px 0;
+    }
+    div[data-testid="stButton"] > button {
+        border-radius: 999px;
+        border: none;
+        padding: 0.6rem 1rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+if "total_seconds" not in st.session_state:
+    st.session_state.total_seconds = 1200
+if "current_seconds" not in st.session_state:
+    st.session_state.current_seconds = 1200
+if "running" not in st.session_state:
+    st.session_state.running = False
+if "started" not in st.session_state:
+    st.session_state.started = False
+if "completed" not in st.session_state:
+    st.session_state.completed = False
+if "is_time_up" not in st.session_state:
+    st.session_state.is_time_up = False
+if "start_btn_disabled" not in st.session_state:
+    st.session_state.start_btn_disabled = False
+if "elapsed_time" not in st.session_state:
+    st.session_state.elapsed_time = 0
+
+
+def reset_state():
+    st.session_state.running = False
+    st.session_state.started = False
+    st.session_state.completed = False
+    st.session_state.is_time_up = False
+    st.session_state.start_btn_disabled = False
+    st.session_state.current_seconds = st.session_state.total_seconds
+    st.session_state.elapsed_time = 0
+
+
+def get_timer_html():
+    if st.session_state.completed:
+        if st.session_state.is_time_up:
+            return '<div class="timer-text-success">がんばったね</div>'
+        return '<div class="timer-text-success">やったね！</div>'
+
+    mins, secs = divmod(st.session_state.current_seconds, 60)
+    time_str = f"{mins:02d}:{secs:02d}"
+    if st.session_state.current_seconds <= (st.session_state.total_seconds * 0.1):
+        return f'<div class="timer-text-alert">{time_str}</div>'
+    return f'<div class="timer-text-normal">{time_str}</div>'
+
+
+def get_start_button_label():
+    if st.session_state.running:
+        return "いちじていし"
+    if st.session_state.started:
+        return "さいかいする！"
+    return "よーい、スタート！"
+
+
+st.markdown('<div class="title-text">⏰ あさのじゅんび ⏰</div>', unsafe_allow_html=True)
+
+time_options = {"5分": 300, "20分": 1200, "30分": 1800}
+cols = st.columns(3)
+for col, (label, seconds) in zip(cols, time_options.items()):
+    with col:
+        if st.button(label, use_container_width=True, disabled=st.session_state.started or st.session_state.completed):
+            st.session_state.total_seconds = seconds
+            st.session_state.current_seconds = seconds
+            reset_state()
+            st.rerun()
+
+st.markdown(get_timer_html(), unsafe_allow_html=True)
+
+ratio = st.session_state.current_seconds / st.session_state.total_seconds if st.session_state.total_seconds > 0 else 0
+st.progress(ratio)
+
+stamp_placeholder = st.empty()
+if st.session_state.completed:
+    stamp_placeholder.markdown('<div class="stamp-text">⭐⭐️⭐️</div>', unsafe_allow_html=True)
+else:
+    stamp_placeholder.empty()
+
+if st.session_state.completed:
+    elapsed_mins, elapsed_secs = divmod(st.session_state.elapsed_time, 60)
+    st.markdown(f'<div class="elapsed-text">経過時間: {elapsed_mins:02d}:{elapsed_secs:02d}</div>', unsafe_allow_html=True)
+
+current_dir = os.path.dirname(os.path.abspath(__file__))
+path_large = os.path.join(current_dir, "pan.JPG")
+path_small = os.path.join(current_dir, "pan.jpg")
+image_path = path_large if os.path.exists(path_large) else (path_small if os.path.exists(path_small) else None)
+
+if image_path:
+    img = Image.open(image_path)
+    img.thumbnail((200, 160))
+    col1, col2, col3 = st.columns([1.5, 1, 1.5])
+    with col2:
+        st.image(img, use_container_width=False)
+else:
+    st.info("🍞 キャラクター画像 (pan.jpg) をプログラムと同じフォルダに置いてね！")
+
+if not st.session_state.completed:
+    if st.button("できたー！！", type="primary", use_container_width=True, disabled=not st.session_state.started):
+        st.session_state.running = False
+        st.session_state.completed = True
+        st.session_state.start_btn_disabled = True
+        st.session_state.elapsed_time = st.session_state.total_seconds - st.session_state.current_seconds
+        st.rerun()
+
+if not st.session_state.completed:
+    if st.button(get_start_button_label(), use_container_width=True, disabled=st.session_state.start_btn_disabled):
+        if st.session_state.running:
+            st.session_state.running = False
+        else:
+            if st.session_state.current_seconds > 0:
+                st.session_state.running = True
+                st.session_state.started = True
+        st.rerun()
+
+if st.button("リセット", use_container_width=True):
+    reset_state()
+    st.rerun()
+
+if st.session_state.running and st.session_state.current_seconds > 0:
+    time.sleep(1)
+    st.session_state.current_seconds -= 1
+    if st.session_state.current_seconds == 0:
+        st.session_state.running = False
+        st.session_state.completed = True
+        st.session_state.is_time_up = True
+        st.session_state.start_btn_disabled = True
+        st.session_state.elapsed_time = st.session_state.total_seconds
+    st.rerun()
