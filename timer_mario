@@ -86,9 +86,9 @@ if st.button("タイマーをスタート！"):
     st.session_state.image_changed = True
 # 4. 状態に応じて表示する画像を分岐させる
 if st.session_state.image_changed:
-    st.image(AFTER_IMAGE, caption="変化後の画像")
+    st.image(AFTER_IMAGE, caption='https://github.com/koma-git22/child_studytimer.for-friend/blob/main/mario-2.png?raw=true')
 else:
-    st.image(BEFORE_IMAGE, caption="'https://github.com/koma-git22/child_studytimer.for-friend/blob/main/mario-1.png?raw=true'")
+    st.image(BEFORE_IMAGE, caption='https://github.com/koma-git22/child_studytimer.for-friend/blob/main/mario-1.png?raw=true')
 
 def reset_state():
     st.session_state.running = False
