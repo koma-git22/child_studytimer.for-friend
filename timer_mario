@@ -4,6 +4,10 @@ import time
 import streamlit as st
 from PIL import Image
 
+# 最初と、できた！ボタン後に表示する画像のURL
+BEFORE_IMAGE = 'https://github.com/koma-git22/child_studytimer.for-friend/blob/main/mario-1.png?raw=true'
+AFTER_IMAGE = "https://githubusercontent.com"
+
 st.set_page_config(page_title="親子スケジュール応援アプリ", layout="centered")
 
 st.markdown(
@@ -74,7 +78,17 @@ if "start_btn_disabled" not in st.session_state:
     st.session_state.start_btn_disabled = False
 if "elapsed_time" not in st.session_state:
     st.session_state.elapsed_time = 0
-
+# 2. 画像が切り替わったかどうかの「状態」を記憶する変数を初期化
+if "image_changed" not in st.session_state:
+    st.session_state.image_changed = False
+# 3. ボタンが押されたら、状態を「切り替え後（True）」に変更する
+if st.button("タイマーをスタート！"):
+    st.session_state.image_changed = True
+# 4. 状態に応じて表示する画像を分岐させる
+if st.session_state.image_changed:
+    st.image(AFTER_IMAGE, caption="変化後の画像")
+else:
+    st.image(BEFORE_IMAGE, caption="'https://github.com/koma-git22/child_studytimer.for-friend/blob/main/mario-1.png?raw=true'")
 
 def reset_state():
     st.session_state.running = False
@@ -144,7 +158,7 @@ if image_path:
     img.thumbnail((200, 160))
     col1, col2, col3 = st.columns([1.5, 1, 1.5])
     with col2:
-        st.image(img, use_container_width=False)
+        st.image('https://github.com/koma-git22/child_studytimer.for-friend/blob/main/mario-1.png?raw=true')
 else:
     st.info("🍞 キャラクター画像 (pan.jpg) をプログラムと同じフォルダに置いてね！")
 
